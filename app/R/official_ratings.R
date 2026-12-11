@@ -18,7 +18,7 @@ load_official_ratings <- function(data_dir, school_ids) {
     `2026` = c("Distinguished", "Meets Expectations", "Approaching Expectations",
                "Needs Intensive Support")
   )
-  no_rating <- c("New School", "Not Rated", "Insufficient Data")
+  no_rating <- c("New School", "Not Rated", "Insufficient Data", "Too Small")
   valid <- vapply(seq_len(nrow(ratings)), function(i) {
     ratings$rating[i] %in% c(rating_levels[[ratings$year[i]]], no_rating)
   }, logical(1))
@@ -53,12 +53,13 @@ official_ratings_tab <- function(ratings) {
 
 official_rating_detail <- function(ratings, school_id, division_id, year) {
   row <- official_rating_selection(ratings, school_id, year)
+  # State workbooks archived by the Library of Virginia. The original URLs
+  # are recorded alongside the file hashes in the snapshot provenance.
+  archive <- "https://wayback.archive-it.org/335/"
+  doc <- "https://www.doe.virginia.gov/home/showpublisheddocument/"
   source_url <- switch(as.character(year),
-    `2025` = paste0("https://www.doe.virginia.gov/teaching-learning-assessment/",
-      "road-to-readiness-school-performance-and-support-framework-resource-hub/",
-      "2024-25-spsf-accountability-data-release"),
-    `2026` = paste0("https://www.governor.virginia.gov/newsroom/news-releases/",
-                     "2026/october-releases/name-1124557-en.html"))
+    `2025` = paste0(archive, "20261125184758id_/", doc, "75183/639148764129530000"),
+    `2026` = paste0(archive, "20261126041058id_/", doc, "85426/639269010139700000"))
   tags <- shiny::tags
   if (is.null(row)) {
     text <- if (is.null(division_id)) "Select a school to see its official rating." else
@@ -79,7 +80,7 @@ official_rating_detail <- function(ratings, school_id, division_id, year) {
           tags$strong(if (is.na(row$score[[1L]])) "Not reported" else
             paste(format(row$score[[1L]], trim = TRUE, scientific = FALSE), "points"))))),
     tags$p(class = "detail-footnote",
-      tags$a("Read the state release", href = source_url, target = "_blank",
+      tags$a("Download the archived VDOE workbook", href = source_url, target = "_blank",
              rel = "noopener noreferrer"))
   )
 }

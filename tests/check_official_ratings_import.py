@@ -84,6 +84,31 @@ class OfficialRatingsTest(unittest.TestCase):
             path, spsf.name_index(self.schools, self.renames, 2025))
         self.assertEqual((rows, count), ([("001", 2025, "On Track", "81.5")], 1))
 
+    def test_too_small_and_release_footer(self):
+        notes = "Results as of October 26,2026"
+        # The archived XLSX stores this string in the first cell, not as a CSV
+        # comma separator. A school row after the footer is not valid.
+        data = 'Test City,New Name Elementary,Too Small,^\n'
+        data += f'"{notes}",,,\n'
+        rows, missing, count, matched = self.stage(2026, data)
+        self.assertEqual((rows, missing, count, matched),
+                         ([("001", 2026, "Too Small", None)], [], 1, 1))
+        with self.assertRaisesRegex(ValueError, "after the release date footer"):
+            self.stage(2026, data + self.new)
+
+    def test_opt_in_retrospective_name_and_explicit_workbook_alias(self):
+        names = spsf.name_index(self.schools, self.renames, 2025,
+                                accept_current_names=True)
+        self.assertEqual(names[("test city", "new name elementary")], {"001"})
+        self.assertEqual(names[("test city", "old name elementary")], {"001"})
+        names = spsf.name_index(self.schools, self.renames, 2026,
+                                source_names={"001": "New Name Elementary School"})
+        self.assertEqual(names[("test city", "new name elementary school")], {"001"})
+        self.assertNotIn(("test city", "old name elementary"), names)
+        with self.assertRaisesRegex(ValueError, "unknown dashboard school"):
+            spsf.name_index(self.schools, self.renames, 2026,
+                            source_names={"999": "New Name Elementary School"})
+
     def test_stages_but_will_not_publish_a_partial_dataset(self):
         spsf.write_csv(self.root / "schools.csv", tuple(self.schools[0]),
                        [list(row.values()) for row in self.schools])

@@ -1,0 +1,42 @@
+{
+  "2025": {
+    "source_url": "https://www.doe.virginia.gov/home/showpublisheddocument/75183/639148764129530000",
+    "file": "spsf-sy2024-25.xlsx",
+    "sha256": "3ebf3980429ffc5b22f452d0ed6c70daced7721685d74f6ed0042c70a18139b8",
+    "sheet": "SY 2024-2025",
+    "header_row": 3,
+    "columns": {
+      "division": "Division  Name",
+      "school": "School Name",
+      "rating": "Performance Category",
+      "score": "Overall\nFramework Score"
+    },
+    "source_schools": 1827,
+    "matched_schools": 1814,
+    "matched_with_status": 1814,
+    "matched_with_rating": 1806,
+    "archive_url": "https://wayback.archive-it.org/335/20261125184758id_/https://www.doe.virginia.gov/home/showpublisheddocument/75183/639148764129530000",
+    "accept_current_names": true
+  },
+  "2026": {
+    "source_url": "https://www.doe.virginia.gov/home/showpublisheddocument/85426/639269010139700000",
+    "file": "spsf-sy2025-26.xlsx",
+    "sha256": "a70442eff89c940119561fd1b1b98ed17fc8f4c1970780c5b30267b8fd489e37",
+    "sheet": "SY 2025-2026",
+    "header_row": 3,
+    "columns": {
+      "division": "Division  Name",
+      "school": "School Name",
+      "rating": "Performance Category",
+      "score": "Overall\nFramework Score"
+    },
+    "source_schools": 1812,
+    "matched_schools": 1802,
+    "matched_with_status": 1802,
+    "matched_with_rating": 1794,
+    "archive_url": "https://wayback.archive-it.org/335/20261126041058id_/https://www.doe.virginia.gov/home/showpublisheddocument/85426/639269010139700000",
+    "source_school_names": {
+      "510018001828": "Amelia County High School"
+    }
+  }
+}

@@ -34,5 +34,29 @@ shiny::testServer(with_data, {
   session$flushReact()
   stopifnot(grepl("school-level", output$official_rating_detail$html, fixed = TRUE))
 })
+# Use the committed VDOE snapshot as well as the synthetic guard checks.
+official_path <- file.path(app, "data", "school_official_ratings.csv")
+stopifnot(file.exists(official_path),
+          file.copy(official_path, file.path(stage, "data"), overwrite = TRUE))
+real_data <- shiny::as.shiny.appobj(stage)
+shiny::testServer(real_data, {
+  session$setInputs(year = "2026", category = "test", official_rating_year = "2025")
+  selected_division_id("5103300")
+  selected_school_id("510330001349") # Wasena Elementary
+  session$flushReact()
+  stopifnot(grepl("94.1 points", output$official_rating_detail$html, fixed = TRUE),
+            grepl("Distinguished", output$official_rating_detail$html, fixed = TRUE),
+            grepl("75183", output$official_rating_detail$html, fixed = TRUE))
+  session$setInputs(official_rating_year = "2026")
+  stopifnot(grepl("97.28 points", output$official_rating_detail$html, fixed = TRUE),
+            grepl("Distinguished", output$official_rating_detail$html, fixed = TRUE),
+            grepl("85426", output$official_rating_detail$html, fixed = TRUE),
+            identical(input$year, "2026"))
+  selected_division_id("5100060")
+  selected_school_id(schools$school_id[schools$school_name == "Tangier Combined"][[1L]])
+  session$flushReact()
+  stopifnot(grepl("Too Small", output$official_rating_detail$html, fixed = TRUE),
+            grepl("Not reported", output$official_rating_detail$html, fixed = TRUE))
+})
 unlink(stage, recursive = TRUE)
-cat("Shiny app smoke check passed with both fixture years and the no-data application\n")
+cat("Shiny app smoke check passed with fixtures, the official snapshot, and the no-data application\n")

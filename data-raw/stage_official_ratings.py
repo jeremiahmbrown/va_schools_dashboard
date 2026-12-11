@@ -17,8 +17,8 @@ CATEGORIES = {
     2026: ("Distinguished", "Meets Expectations", "Approaching Expectations",
            "Needs Intensive Support"),
 }
-NOT_RATED = ("New School", "Not Rated", "Insufficient Data")
-MISSING = {"", "-", "—", "*", "<", "n/a", "na", "suppressed"}
+NOT_RATED = ("New School", "Not Rated", "Insufficient Data", "Too Small")
+MISSING = {"", "-", "—", "*", "^", "<", "n/a", "na", "suppressed"}
 VDOE_HOSTS = {"doe.virginia.gov", "www.doe.virginia.gov", "schoolquality.virginia.gov"}
 
 
@@ -86,17 +86,31 @@ def file_rows(path, sheet, header_row):
         raise ValueError(f"Expected CSV or XLSX, got {path.name}")
 
 
-def name_index(schools, renames, year):
+def name_index(schools, renames, year, accept_current_names=False, source_names=None):
     rename_index = {row["school_id"]: row for row in renames}
+    source_names = source_names or {}
+    if not source_names.keys() <= {row["school_id"] for row in schools}:
+        raise ValueError(f"{year}: workbook alias references an unknown dashboard school")
+    if any(not key(name) for name in source_names.values()):
+        raise ValueError(f"{year}: workbook alias is blank")
     index = {}
     for school in schools:
         sid = school["school_id"]
         alias = rename_index.get(sid)
-        # Do not silently link the current name to the previous year, or vice versa.
-        name = (alias["prior_name"] if alias and year < int(alias["first_current_year"])
-                else school["school_name"])
-        match = (division_key(school["division_name"]), key(name))
-        index.setdefault(match, set()).add(sid)
+        current = school["school_name"]
+        # The revised 2024-25 workbook sometimes uses a verified 2025-26
+        # name for the same school. Opt in explicitly for that release.
+        if alias and year < int(alias["first_current_year"]):
+            names = [alias["prior_name"]]
+            if accept_current_names:
+                names.append(current)
+        else:
+            names = [current]
+        if sid in source_names:
+            names.append(source_names[sid])
+        for name in names:
+            match = (division_key(school["division_name"]), key(name))
+            index.setdefault(match, set()).add(sid)
     return index
 
 
@@ -114,7 +128,14 @@ def stage_release(spec, year, path, index):
         raise ValueError(f"{year}: a mapped column is missing or ambiguous; found {headers}")
     positions = {role: headers.index(name) for role, name in columns.items()}
     staged, unresolved, identities, matched = [], [], set(), set()
+    footer_seen = False
     for row in rows:
+        if footer_seen:
+            raise ValueError(f"{year}: found an unexpected row after the release date footer")
+        if (re.fullmatch(r"Results as of [A-Za-z]+ [0-9]{1,2},\s*[0-9]{4}", text(row[0]))
+                and not any(text(cell) for cell in row[1:])):
+            footer_seen = True
+            continue
         if len(row) <= max(positions.values()):
             row = list(row) + [None] * (max(positions.values()) + 1 - len(row))
         values = {role: row[pos] for role, pos in positions.items()}
@@ -164,7 +185,9 @@ def build(config_path, data_dir, output, publish=False):
             raise ValueError(f"{year}: identify the official VDOE release or download URL")
         path = config_path.parent / spec["file"]
         new, unknown, source_count, matched_count = stage_release(
-            spec, year, path, name_index(schools, renames, year))
+            spec, year, path, name_index(schools, renames, year,
+                                         spec.get("accept_current_names", False),
+                                         spec.get("source_school_names")))
         rows.extend(new)
         unresolved.extend(unknown)
         rated = sum(row[2] in CATEGORIES[year] for row in new)
@@ -175,6 +198,12 @@ def build(config_path, data_dir, output, publish=False):
                                 header_row=spec.get("header_row", 1), columns=spec["columns"],
                                 source_schools=source_count, matched_schools=matched_count,
                                 matched_with_status=len(new), matched_with_rating=rated)
+        if "archive_url" in spec:
+            audit[str(year)]["archive_url"] = spec["archive_url"]
+        if spec.get("accept_current_names", False):
+            audit[str(year)]["accept_current_names"] = True
+        if "source_school_names" in spec:
+            audit[str(year)]["source_school_names"] = spec["source_school_names"]
         if (source_count < 1600 or matched_count / source_count < .95
                 or rated < .85 * len(schools)):
             failures.append(str(year))
