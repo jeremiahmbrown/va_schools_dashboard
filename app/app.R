@@ -41,6 +41,7 @@ shiny::addResourcePath(
   "dashboard-assets", normalizePath(file.path(app_dir, "www"), mustWork = TRUE)
 )
 
+source(file.path(app_dir, "R", "official_ratings.R"))
 source(file.path(app_dir, "R", "snapshot.R"))
 source(file.path(app_dir, "R", "school_identity.R"))
 source(file.path(app_dir, "R", "formatting.R"))
@@ -54,6 +55,7 @@ source(file.path(app_dir, "R", "dashboard_panel_server.R"))
 source(file.path(app_dir, "R", "metric_availability.R"))
 
 snapshot <- load_snapshot(file.path(app_dir, "data"))
+snapshot$official_ratings <- load_official_ratings(file.path(app_dir, "data"), snapshot$schools$school_id)
 
 schools <- snapshot$schools
 school_renames <- snapshot$school_renames
@@ -205,6 +207,15 @@ server <- function(input, output, session) {
 
   selected_school_id <- reactiveVal(NULL)
   selected_division_id <- reactiveVal(NULL)
+  if (!is.null(snapshot$official_ratings)) {
+    output$official_rating_detail <- renderUI({
+      year <- req(input$official_rating_year)
+      req(year %in% snapshot$official_ratings$year)
+      official_rating_detail(snapshot$official_ratings, selected_school_id(),
+                             selected_division_id(), as.integer(year))
+    })
+  }
+
   search_ready <- reactiveVal(FALSE)
   zones_warned_key <- reactiveVal(NULL)
   zones_state <- reactiveVal(list(phase = "off", key = "off"))

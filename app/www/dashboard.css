@@ -89,6 +89,7 @@ body { background: var(--canvas); color: var(--ink); font-family: "Segoe UI", In
 .clear-selection { margin: -3px -8px 0 0; border: 0; background: none; color: var(--muted); box-shadow: none; }
 .clear-selection:hover { background: var(--soft); color: var(--ink); }
 .detail-content .nav-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; margin-top: 19px; padding: 4px; border: 1px solid var(--line); border-radius: 11px; background: var(--canvas); }
+.detail-content.has-official-ratings .nav-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .detail-content .nav-tabs::before, .detail-content .nav-tabs::after { display: none; }
 .detail-content .nav-tabs > li { float: none; min-width: 0; margin: 0; }
 .detail-content .nav-tabs > li > a { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: 0; padding: 8px 6px; border: 0 !important; border-radius: 8px; background: transparent !important; color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }

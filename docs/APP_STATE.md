@@ -32,3 +32,10 @@ after a new selection, level, or switch event. A missing school or level keeps
 the overlay empty and gives a lasting status message in Filters.
 
 Check state decisions with `Rscript --vanilla tests/check_dashboard_state.R`.
+
+## Official ratings
+
+The optional Official ratings detail tab has its own SPSF school-year control,
+independent of the map measure and year. It follows the selected school ID.
+Division and no-selection states prompt the visitor to select a school.
+Selecting the tab does not change the map, zone overlay, or SOL series.

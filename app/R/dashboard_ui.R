@@ -5,6 +5,7 @@ data_year_choices <- function(years) {
 
 dashboard_ui <- function(map_widget, available_years, default_year, schools, snapshot, app_dir) {
   year_choices <- data_year_choices(available_years)
+  has_ratings <- !is.null(snapshot$official_ratings)
   asset_url <- function(filename) {
     hash <- unname(tools::md5sum(file.path(app_dir, "www", filename)))
     paste0("dashboard-assets/", filename, "?v=", hash)
@@ -137,17 +138,21 @@ dashboard_ui <- function(map_widget, available_years, default_year, schools, sna
           tags$div(class = "mobile-peek", uiOutput("peek_value")),
           tags$button(type = "button", class = "sheet-toggle", id = "sheet-toggle", `aria-expanded` = "false", `aria-controls` = "detail-content", "View details"),
           tags$div(
-            id = "detail-content", class = "detail-content",
-            tabsetPanel(
-              id = "detail_tab", type = "tabs",
-              tabPanel("Profile", value = "profile", uiOutput("selection_summary"), uiOutput("welcome_overview"), uiOutput("quick_metrics"), uiOutput("profile_trend")),
-              tabPanel(
-                "Detailed measures", value = "measures",
-                uiOutput("behavior_attendance_panel"),
-                uiOutput("needs_panel"),
-                uiOutput("demographics_panel")
-              )
-            ),
+            id = "detail-content",
+            class = if (has_ratings) "detail-content has-official-ratings" else "detail-content",
+            do.call(tabsetPanel, c(
+              list(
+                id = "detail_tab", type = "tabs",
+                tabPanel("Profile", value = "profile", uiOutput("selection_summary"), uiOutput("welcome_overview"), uiOutput("quick_metrics"), uiOutput("profile_trend")),
+                tabPanel(
+                  "Detailed measures", value = "measures",
+                  uiOutput("behavior_attendance_panel"),
+                  uiOutput("needs_panel"),
+                  uiOutput("demographics_panel")
+                )
+              ),
+              if (has_ratings) list(official_ratings_tab(snapshot$official_ratings))
+            )),
             tags$p(class = "detail-footnote", "Values use the selected data year unless a panel states another year. Missing and suppressed values are not zero.")
           )
         )
