@@ -1,0 +1,32 @@
+{
+  "2025": {
+    "file": "input/manual/spsf/spsf-sy2024-25.xlsx",
+    "source_url": "https://www.doe.virginia.gov/home/showpublisheddocument/75183/639148764129530000",
+    "archive_url": "https://wayback.archive-it.org/335/20261125184758id_/https://www.doe.virginia.gov/home/showpublisheddocument/75183/639148764129530000",
+    "sheet": "SY 2024-2025",
+    "header_row": 3,
+    "columns": {
+      "division": "Division  Name",
+      "school": "School Name",
+      "rating": "Performance Category",
+      "score": "Overall\nFramework Score"
+    },
+    "accept_current_names": true
+  },
+  "2026": {
+    "file": "input/manual/spsf/spsf-sy2025-26.xlsx",
+    "source_url": "https://www.doe.virginia.gov/home/showpublisheddocument/85426/639269010139700000",
+    "archive_url": "https://wayback.archive-it.org/335/20261126041058id_/https://www.doe.virginia.gov/home/showpublisheddocument/85426/639269010139700000",
+    "sheet": "SY 2025-2026",
+    "header_row": 3,
+    "columns": {
+      "division": "Division  Name",
+      "school": "School Name",
+      "rating": "Performance Category",
+      "score": "Overall\nFramework Score"
+    },
+    "source_school_names": {
+      "510018001828": "Amelia County High School"
+    }
+  }
+}

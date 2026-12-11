@@ -35,3 +35,11 @@ For 2022–2026, race and ethnicity shares use school-level VDOE Fall Membership
 School points come from NCES 2024–25 geocodes. The name join matched 1,810 of 1,828 VDOE schools in this build. Census 2024 unified school district polygons provide 135 division outlines; the separate Census 2024 elementary district layer provides Lexington City Public Schools. The map keeps interior holes in the source geometry and now has a direct outline for all 130 dashboard divisions. District values use a direct division ID match where one exists, even when a school point lies inside another division's boundary. Attendance areas are separate: 110 divisions use NCES SABS 2015–16 polygons, ten use local GIS polygons (with three named older SABS fallback polygons), and 10 divisions have no zone file. The local snapshot matches 1,169 of 1,810 schools to a zone. Fairfax high-school GIS polygons have measured overlaps, Arlington GIS records carry an older year field, and Prince William uses a 2025–26 elementary layer with middle/high layers labeled current. Confirm any address with the school division. View elementary, middle, and high zones separately because they overlap. These layers are not address assignment advice; see [zone coverage](ZONES_COVERAGE.md).
 
 The [initial refresh QA](REFRESH_QA_2026-10-20.md) and [annual SOL QA](ANNUAL_SOL_IMPORT_QA_2026-10-20.md) give build counts, suppression checks, source comparison, and remaining limits.
+
+## Official school ratings
+
+The optional [Official ratings tab](OFFICIAL_SCHOOL_RATINGS.md) uses the
+VDOE's final school-level SPSF categories and points. It does not convert
+points to categories or aggregate categories to divisions. Its year picker is
+independent of the map measures because the school-level releases, reporting
+coverage, and methods differ from the SOL and legacy accreditation series.

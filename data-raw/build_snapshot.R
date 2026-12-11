@@ -1954,6 +1954,19 @@ write_csv_atomic(school_subject_perf_out, file.path(snapshot_stage, "school_subj
 write_csv_atomic(division_subject_perf_out, file.path(snapshot_stage, "division_subject_perf.csv"))
 jsonlite::write_json(division_polys_out, file.path(snapshot_stage, "divisions_polygons.json"), pretty = FALSE, auto_unbox = TRUE)
 
+# Preserve separately sourced categorical ratings across numeric snapshot builds.
+# Refuse to carry them forward if the rebuilt school dimension drops an ID.
+if (file.exists(file.path(snapshot_dir, "school_official_ratings.csv"))) {
+  source("app/R/official_ratings.R")
+  load_official_ratings(snapshot_dir, schools_out$school_id)
+  ratings_files <- file.path(snapshot_dir, c("school_official_ratings.csv",
+                                            "school_official_ratings_sources.json"))
+  if (!all(file.exists(ratings_files)) ||
+      !all(file.copy(ratings_files, snapshot_stage))) {
+    stop("Could not preserve official school ratings and their source audit")
+  }
+}
+
 snapshot_backup <- tempfile("snapshot-backup-", tmpdir = "app")
 if (!file.rename(snapshot_dir, snapshot_backup)) stop("Cannot back up previous snapshot")
 if (!file.rename(snapshot_stage, snapshot_dir)) {
